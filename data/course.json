@@ -1,6 +1,10 @@
 {
-  "title": "示範課程(請改成你的課程名稱)",
-  "description": "請改成你的課程簡介",
-  "videoId": "",
-  "sampleQuestions": []
+  "title": "【初級會計學】會計入門 第二集 借貸法則&會計記錄 The Recording Process",
+  "description": "介紹會計中的借貸法則、借方與貸方的基本概念，以及如何運用會計分錄帳記錄企業的經濟活動，建立初級會計的基礎觀念。",
+  "videoId": "x8xZZt4KKkE",
+  "sampleQuestions": [
+    "什麼是借貸法則",
+    "什麼是試算表",
+    "什麼是日記帳"
+  ]
 }
