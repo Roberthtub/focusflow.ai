@@ -1,0 +1,17 @@
+{
+  "name": "focusflow-ai",
+  "version": "1.0.0",
+  "description": "FocusFlow AI - 教學影片 AI 問答與 timestamp 回溯系統",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --env-file=.env server.js",
+    "check": "node --env-file=.env scripts/check.js",
+    "ingest": "node --env-file=.env scripts/ingest.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FocusFlow AI</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --text:#1c2333; --muted:#6b7488; --primary:#3b5bdb; --primary-d:#2f49b0; --line:#e3e7f0; --warn:#b45309; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151d; --card:#1b2030; --text:#e8ebf4; --muted:#9aa3b8; --primary:#748ffc; --primary-d:#91a7ff; --line:#2b3248; --warn:#fbbf24; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  .hidden { display:none !important; }
+  button { font:inherit; cursor:pointer; }
+  .btn { background:var(--primary); color:#fff; border:0; border-radius:8px; padding:10px 18px; font-weight:600; }
+  .btn:hover { background:var(--primary-d); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); padding:6px 12px; font-weight:400; }
+  input { font:inherit; width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); }
+  /* 登入 */
+  #login { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .login-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:32px; width:100%; max-width:380px; }
+  .login-card h1 { margin:0 0 4px; font-size:24px; }
+  .login-card p { margin:0 0 20px; color:var(--muted); font-size:14px; }
+  .login-card label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
+  .login-card .btn { width:100%; margin-top:20px; }
+  .err { color:#e03131; font-size:14px; margin-top:12px; min-height:20px; }
+  .demo { margin-top:16px; padding:10px 12px; background:var(--bg); border-radius:8px; font-size:12px; color:var(--muted); line-height:1.7; }
+  /* 主畫面 */
+  header { display:flex; align-items:center; justify-content:space-between; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); gap:12px; }
+  header h1 { margin:0; font-size:18px; }
+  header .who { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .badge { background:var(--primary); color:#fff; border-radius:99px; padding:2px 10px; font-size:12px; }
+  main { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap:16px; padding:16px 20px; max-width:1300px; margin:0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding:12px; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .card h2 { margin:0 0 4px; font-size:17px; }
+  .desc { color:var(--muted); font-size:13px; margin:0 0 12px; }
+  .player-wrap { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:10px; overflow:hidden; }
+  .player-wrap > div, .player-wrap iframe { position:absolute; inset:0; width:100%; height:100%; }
+  .no-video { display:flex; align-items:center; justify-content:center; color:#aaa; font-size:14px; padding:20px; text-align:center; }
+  /* 問答 */
+  .chat { display:flex; flex-direction:column; height:calc(100vh - 110px); min-height:480px; }
+  @media (max-width: 860px) { .chat { height:auto; min-height:420px; } }
+  #msgs { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:4px 2px 12px; }
+  .msg { max-width:92%; padding:10px 14px; border-radius:12px; line-height:1.65; font-size:15px; white-space:pre-wrap; word-break:break-word; }
+  .msg.user { align-self:flex-end; background:var(--primary); color:#fff; }
+  .msg.bot { align-self:flex-start; background:var(--bg); border:1px solid var(--line); }
+  .msg.bot.warn { border-color:var(--warn); }
+  .src-title { font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  .src { display:block; width:100%; text-align:left; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:6px; font-size:13px; line-height:1.5; }
+  .src:hover, .src:focus-visible { border-color:var(--primary); outline:none; }
+  .src .t { color:var(--primary); font-weight:700; }
+  .src .score { float:right; color:var(--muted); font-size:11px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .chip { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:99px; padding:5px 12px; font-size:13px; }
+  .chip:hover { border-color:var(--primary); }
+  .ask { display:flex; gap:8px; margin-top:8px; }
+  .quota { font-size:12px; color:var(--muted); margin-top:6px; }
+  .teacher { margin-top:16px; }
+  .teacher summary { cursor:pointer; font-weight:600; }
+  .seg { font-size:13px; padding:6px 0; border-bottom:1px solid var(--line); }
+  .seg b { color:var(--primary); }
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="login-card" id="loginForm">
+    <h1>FocusFlow AI</h1>
+    <p>教學影片 AI 問答與時間點回溯</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="pw">密碼</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">登入</button>
+    <div class="err" id="loginErr"></div>
+    <div class="demo">
+      示範帳號(僅供展示)<br>
+      學生:student@demo.com / student123<br>
+      教師:teacher@demo.com / teacher123
+    </div>
+  </form>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <h1 id="courseTitle">FocusFlow AI</h1>
+    <div class="who"><span id="userName"></span><span class="badge" id="userRole"></span><button class="btn ghost" id="logout">登出</button></div>
+  </header>
+  <main>
+    <div class="card">
+      <h2>課程影片</h2>
+      <p class="desc" id="courseDesc"></p>
+      <div class="player-wrap"><div id="player"></div></div>
+      <div id="teacherBox" class="teacher hidden">
+        <details>
+          <summary>教師檢視:已處理的影片片段 (<span id="segCount">0</span>)</summary>
+          <div id="segList"></div>
+        </details>
+      </div>
+    </div>
+
+    <div class="card chat">
+      <h2>AI 課程問答</h2>
+      <p class="desc">只會根據這部影片的內容回答,並附上可跳轉的時間點。</p>
+      <div id="msgs"></div>
+      <div class="chips" id="chips"></div>
+      <div class="ask">
+        <input id="q" maxlength="100" placeholder="輸入你的問題(100 字內)" autocomplete="off">
+        <button class="btn" id="send">送出</button>
+      </div>
+      <div class="quota" id="quota"></div>
+    </div>
+  </main>
+</section>
+
+<script>
+let token = sessionStorage.getItem('ff_token') || '';
+let user = JSON.parse(sessionStorage.getItem('ff_user') || 'null');
+let player = null, playerReady = false, videoId = '';
+const $ = (id) => document.getElementById(id);
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== '/api/login') { logout(); throw new Error('登入已過期,請重新登入'); }
+  if (!res.ok) throw new Error(data.error || '發生錯誤');
+  return data;
+}
+
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('loginErr').textContent = '';
+  try {
+    const r = await api('/api/login', { method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('pw').value }) });
+    token = r.token; user = r.user;
+    sessionStorage.setItem('ff_token', token);
+    sessionStorage.setItem('ff_user', JSON.stringify(user));
+    start();
+  } catch (err) { $('loginErr').textContent = err.message; }
+});
+
+function logout() {
+  sessionStorage.clear(); token = ''; user = null; location.reload();
+}
+$('logout').onclick = logout;
+
+async function start() {
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('userName').textContent = user.name;
+  $('userRole').textContent = user.role === 'teacher' ? '教師' : '學生';
+  const c = await api('/api/course');
+  $('courseTitle').textContent = c.title;
+  $('courseDesc').textContent = c.description;
+  updateQuota(c.quota);
+  videoId = c.videoId;
+  loadPlayer();
+  $('chips').innerHTML = '';
+  (c.sampleQuestions || []).forEach((t) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = t; b.onclick = () => { $('q').value = t; ask(); };
+    $('chips').appendChild(b);
+  });
+  addBot(c.segmentCount ? '你好!對這部影片有任何問題都可以問我。' : '這門課還沒有匯入影片內容,暫時無法提問。');
+  if (user.role === 'teacher') {
+    $('teacherBox').classList.remove('hidden');
+    $('segCount').textContent = c.segmentCount;
+    const segs = await api('/api/segments');
+    $('segList').innerHTML = segs.map((s) => `<div class="seg"><b>${fmt(s.start)}–${fmt(s.end)}</b> ${esc(s.text)}</div>`).join('');
+  }
+}
+
+/* YouTube 播放器 */
+function loadPlayer() {
+  if (!videoId) { $('player').className = 'no-video'; $('player').textContent = '尚未設定課程影片'; return; }
+  if (window.YT && window.YT.Player) return makePlayer();
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+}
+window.onYouTubeIframeAPIReady = makePlayer;
+function makePlayer() {
+  if (!videoId || player) return;
+  player = new YT.Player('player', { videoId, playerVars: { rel: 0, playsinline: 1 }, events: { onReady: () => { playerReady = true; } } });
+}
+function seek(sec) {
+  if (!player || !playerReady) return;
+  player.seekTo(sec, true); player.playVideo();
+  document.querySelector('.player-wrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* 問答 */
+const fmt = (sec) => { sec = Math.floor(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function addUser(t) { const d = document.createElement('div'); d.className = 'msg user'; d.textContent = t; $('msgs').appendChild(d); scroll(); }
+function addBot(t, cls = '') { const d = document.createElement('div'); d.className = 'msg bot ' + cls; d.textContent = t; $('msgs').appendChild(d); scroll(); return d; }
+function scroll() { $('msgs').scrollTop = $('msgs').scrollHeight; }
+function updateQuota(q) { if (q) $('quota').textContent = `今日提問額度:${q.used} / ${q.limit}`; }
+
+async function ask() {
+  const q = $('q').value.trim();
+  if (!q) return;
+  $('q').value = ''; $('send').disabled = true;
+  addUser(q);
+  const wait = addBot('思考中⋯');
+  try {
+    const r = await api('/api/ask', { method: 'POST', body: JSON.stringify({ question: q }) });
+    wait.textContent = r.answer;
+    if (r.status !== 'answered') wait.classList.add('warn');
+    if (r.sources && r.sources.length) {
+      const t = document.createElement('div'); t.className = 'src-title'; t.textContent = '參考片段(點擊跳到影片時間點)'; wait.appendChild(t);
+      r.sources.forEach((s) => {
+        const b = document.createElement('button'); b.className = 'src';
+        b.innerHTML = `<span class="score">相似度 ${(s.score * 100).toFixed(0)}%</span><span class="t">▶ [${s.n}] ${fmt(s.start)}–${fmt(s.end)}</span><br>${esc(s.text)}`;
+        b.onclick = () => seek(s.start);
+        wait.appendChild(b);
+      });
+    }
+    updateQuota(r.quota);
+  } catch (e) { wait.textContent = e.message; wait.classList.add('warn'); }
+  $('send').disabled = false; scroll(); $('q').focus();
+}
+$('send').onclick = ask;
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) ask(); });
+
+if (token && user) start().catch(() => logout());
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[
+  {
+    "email": "student@demo.com",
+    "name": "示範學生",
+    "role": "student",
+    "passwordHash": "e95f11f567619d278b70ea2e811d2ebfe361d9a0edc6e988d19e1a9188c9bcc3"
+  },
+  {
+    "email": "teacher@demo.com",
+    "name": "示範教師",
+    "role": "teacher",
+    "passwordHash": "d9cd7f598a4d0e93a1eb36c30a595c45476a2d5b27750df0fd167f43452eaaf1"
+  }
+]
