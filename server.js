@@ -1,5 +1,6 @@
 import express from 'express';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { login, requireAuth } from './lib/auth.js';
 import { embedTexts, generate, cosine } from './lib/gemini.js';
 
