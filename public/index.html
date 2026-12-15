@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FocusFlow AI</title>
 <style>
-  :root { --bg:#f5f7fb; --card:#fff; --text:#1c2333; --muted:#6b7488; --primary:#3b5bdb; --primary-d:#2f49b0; --line:#e3e7f0; --warn:#b45309; }
+  :root { --bg:#f5f7fb; --card:#fff; --text:#1c2333; --muted:#6b7488; --primary:#3b5bdb; --primary-d:#2f49b0; --line:#e3e7f0; --warn:#b45309; --hl:#fff3bf; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#12151d; --card:#1b2030; --text:#e8ebf4; --muted:#9aa3b8; --primary:#748ffc; --primary-d:#91a7ff; --line:#2b3248; --warn:#fbbf24; }
+    :root { --bg:#12151d; --card:#1b2030; --text:#e8ebf4; --muted:#9aa3b8; --primary:#748ffc; --primary-d:#91a7ff; --line:#2b3248; --warn:#fbbf24; --hl:#4a3f12; }
   }
   * { box-sizing: border-box; }
   body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; background:var(--bg); color:var(--text); }
@@ -16,8 +16,10 @@
   .btn { background:var(--primary); color:#fff; border:0; border-radius:8px; padding:10px 18px; font-weight:600; }
   .btn:hover { background:var(--primary-d); }
   .btn:disabled { opacity:.5; cursor:not-allowed; }
-  .btn.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); padding:6px 12px; font-weight:400; }
-  input { font:inherit; width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); }
+  .btn.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); padding:7px 12px; font-weight:400; }
+  .btn.ghost:hover { color:var(--text); border-color:var(--muted); }
+  .btn.danger { color:#e03131; }
+  input, select { font:inherit; width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); }
   /* 登入 */
   #login { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
   .login-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:32px; width:100%; max-width:380px; }
@@ -26,42 +28,79 @@
   .login-card label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
   .login-card .btn { width:100%; margin-top:20px; }
   .err { color:#e03131; font-size:14px; margin-top:12px; min-height:20px; }
+  .tabs { display:flex; gap:0; margin:0 0 6px; border-bottom:1px solid var(--line); }
+  .tab { flex:1; background:none; border:0; border-bottom:3px solid transparent; padding:10px; color:var(--muted); font-weight:600; }
+  .tab.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .ytrow { display:flex; gap:8px; }
+  .ytrow input { flex:1; min-width:0; }
+  .limits a { color:var(--primary); }
+  .gap { font-size:12px; color:var(--warn); line-height:1.7; margin:0 0 8px; }
+  .gap button { background:none; border:0; color:var(--primary); text-decoration:underline; padding:0 2px; font-size:12px; }
   .demo { margin-top:16px; padding:10px 12px; background:var(--bg); border-radius:8px; font-size:12px; color:var(--muted); line-height:1.7; }
   /* 主畫面 */
   header { display:flex; align-items:center; justify-content:space-between; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); gap:12px; }
   header h1 { margin:0; font-size:18px; }
   header .who { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   .badge { background:var(--primary); color:#fff; border-radius:99px; padding:2px 10px; font-size:12px; }
-  main { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap:16px; padding:16px 20px; max-width:1300px; margin:0 auto; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding:12px; } }
+  .toolbar { display:flex; gap:8px; align-items:center; padding:12px 20px 0; max-width:1300px; margin:0 auto; }
+  .toolbar select { flex:1; min-width:0; }
+  .toolbar .btn { white-space:nowrap; padding:10px 14px; }
+  main { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap:16px; padding:12px 20px 20px; max-width:1300px; margin:0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding:12px; } .toolbar { padding:12px 12px 0; } }
+  .col { display:flex; flex-direction:column; gap:16px; min-width:0; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
   .card h2 { margin:0 0 4px; font-size:17px; }
   .desc { color:var(--muted); font-size:13px; margin:0 0 12px; }
   .player-wrap { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:10px; overflow:hidden; }
-  .player-wrap > div, .player-wrap iframe { position:absolute; inset:0; width:100%; height:100%; }
+  .player-wrap > div, .player-wrap iframe, .player-wrap video { position:absolute; inset:0; width:100%; height:100%; background:#000; }
   .no-video { display:flex; align-items:center; justify-content:center; color:#aaa; font-size:14px; padding:20px; text-align:center; }
+  .vhint { font-size:12px; color:var(--warn); margin-top:8px; }
+  /* 處理中 */
+  .proc { text-align:center; padding:8px 4px 4px; }
+  .bar { height:10px; background:var(--bg); border-radius:99px; overflow:hidden; margin:14px 0 8px; border:1px solid var(--line); }
+  .bar > i { display:block; height:100%; width:0; background:var(--primary); transition:width .4s; }
+  .steps { text-align:left; display:inline-block; margin-top:10px; font-size:14px; line-height:2; }
+  .steps .on { color:var(--primary); font-weight:700; }
+  .steps .done { color:var(--muted); }
+  /* 逐字稿 */
+  .trhead { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+  #tr { max-height:340px; overflow-y:auto; border:1px solid var(--line); border-radius:10px; position:relative; }
+  .tline { display:flex; gap:10px; padding:8px 10px; border-bottom:1px solid var(--line); font-size:14px; line-height:1.6; cursor:pointer; }
+  .tline:last-child { border-bottom:0; }
+  .tline:hover { background:var(--bg); }
+  .tline.active { background:var(--hl); }
+  .tline.flash { animation: fl 1.6s; }
+  @keyframes fl { 0%,60% { background:var(--primary); color:#fff; } 100% { background:transparent; } }
+  .tline .ts { flex:none; color:var(--primary); font-weight:700; font-variant-numeric:tabular-nums; background:none; border:0; padding:0; height:fit-content; }
+  .empty { color:var(--muted); font-size:14px; padding:14px; }
   /* 問答 */
-  .chat { display:flex; flex-direction:column; height:calc(100vh - 110px); min-height:480px; }
-  @media (max-width: 860px) { .chat { height:auto; min-height:420px; } }
+  .chat { display:flex; flex-direction:column; height:calc(100vh - 150px); min-height:480px; position:sticky; top:12px; }
+  @media (max-width: 860px) { .chat { height:auto; min-height:420px; position:static; } }
   #msgs { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:4px 2px 12px; }
   .msg { max-width:92%; padding:10px 14px; border-radius:12px; line-height:1.65; font-size:15px; white-space:pre-wrap; word-break:break-word; }
   .msg.user { align-self:flex-end; background:var(--primary); color:#fff; }
   .msg.bot { align-self:flex-start; background:var(--bg); border:1px solid var(--line); }
   .msg.bot.warn { border-color:var(--warn); }
+  .tag { font-size:11px; color:var(--muted); margin-top:6px; }
   .src-title { font-size:12px; color:var(--muted); margin:10px 0 4px; }
   .src { display:block; width:100%; text-align:left; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:6px; font-size:13px; line-height:1.5; }
   .src:hover, .src:focus-visible { border-color:var(--primary); outline:none; }
   .src .t { color:var(--primary); font-weight:700; }
   .src .score { float:right; color:var(--muted); font-size:11px; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
-  .chip { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:99px; padding:5px 12px; font-size:13px; }
+  .chips-title { font-size:12px; color:var(--muted); margin:2px 0 6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; max-height:128px; overflow-y:auto; }
+  .chip { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:6px 12px; font-size:13px; text-align:left; }
   .chip:hover { border-color:var(--primary); }
+  .chip.pre::before { content:"✨ "; }
   .ask { display:flex; gap:8px; margin-top:8px; }
   .quota { font-size:12px; color:var(--muted); margin-top:6px; }
-  .teacher { margin-top:16px; }
-  .teacher summary { cursor:pointer; font-weight:600; }
-  .seg { font-size:13px; padding:6px 0; border-bottom:1px solid var(--line); }
-  .seg b { color:var(--primary); }
+  /* 上傳對話框 */
+  dialog { border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--text); padding:24px; width:min(440px, 92vw); }
+  dialog::backdrop { background:rgba(0,0,0,.5); }
+  dialog h3 { margin:0 0 4px; }
+  dialog label { display:block; font-size:13px; color:var(--muted); margin:14px 0 4px; }
+  .dlg-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:18px; }
+  .limits { font-size:12px; color:var(--muted); line-height:1.7; margin-top:10px; }
 </style>
 </head>
 <body>
@@ -70,13 +109,25 @@
   <form class="login-card" id="loginForm">
     <h1>FocusFlow AI</h1>
     <p>教學影片 AI 問答與時間點回溯</p>
+    <div class="tabs">
+      <button type="button" class="tab on" id="tabLogin">登入</button>
+      <button type="button" class="tab" id="tabReg">註冊新帳號</button>
+    </div>
+    <div id="nameRow" class="hidden">
+      <label for="regname">顯示名稱</label>
+      <input id="regname" maxlength="20" autocomplete="nickname">
+    </div>
     <label for="email">Email</label>
     <input id="email" type="email" autocomplete="username" required>
     <label for="pw">密碼</label>
     <input id="pw" type="password" autocomplete="current-password" required>
-    <button class="btn" type="submit">登入</button>
+    <div id="pw2Row" class="hidden">
+      <label for="pw2">確認密碼(至少 8 個字元)</label>
+      <input id="pw2" type="password" autocomplete="new-password">
+    </div>
+    <button class="btn" type="submit" id="authGo">登入</button>
     <div class="err" id="loginErr"></div>
-    <div class="demo">
+    <div class="demo" id="demoBox">
       示範帳號(僅供展示)<br>
       學生:student@demo.com / student123<br>
       教師:teacher@demo.com / teacher123
@@ -86,27 +137,53 @@
 
 <section id="app" class="hidden">
   <header>
-    <h1 id="courseTitle">FocusFlow AI</h1>
+    <h1>FocusFlow AI</h1>
     <div class="who"><span id="userName"></span><span class="badge" id="userRole"></span><button class="btn ghost" id="logout">登出</button></div>
   </header>
+
+  <div class="toolbar">
+    <select id="videoSel" aria-label="選擇影片"></select>
+    <button class="btn" id="openUpload">＋ 新增影片</button>
+    <button class="btn ghost danger hidden" id="delVideo">刪除</button>
+  </div>
+
   <main>
-    <div class="card">
-      <h2>課程影片</h2>
-      <p class="desc" id="courseDesc"></p>
-      <div class="player-wrap"><div id="player"></div></div>
-      <div id="teacherBox" class="teacher hidden">
-        <details>
-          <summary>教師檢視:已處理的影片片段 (<span id="segCount">0</span>)</summary>
-          <div id="segList"></div>
-        </details>
+    <div class="col">
+      <div class="card hidden" id="emptyCard">
+        <h2>開始使用</h2>
+        <p class="desc">貼上一支<b>公開</b>的 YouTube 教學影片連結,AI 會自動聆聽影片、轉成帶時間點的逐字稿,並替你設計建議問題。</p>
+        <form id="ytFormMain" class="ytrow">
+          <input id="ytUrlMain" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+          <button class="btn" type="submit" id="ytGoMain">開始分析</button>
+        </form>
+        <div class="err" id="ytErrMain"></div>
+        <p class="limits">私人或「未公開」的影片無法處理。也可以<a href="#" id="toUpload">改為上傳影片檔</a>。</p>
+      </div>
+      <div class="card" id="videoCard">
+        <h2 id="vTitle">課程影片</h2>
+        <p class="desc" id="vDesc"></p>
+        <div id="playerBox" class="player-wrap"></div>
+        <div id="vhint" class="vhint hidden"></div>
+        <div id="procBox" class="proc hidden"></div>
+      </div>
+      <div class="card hidden" id="trCard">
+        <div class="trhead">
+          <h2>逐字稿</h2>
+          <button class="btn ghost" id="dlTr">下載 .txt</button>
+        </div>
+        <div id="gapNote" class="gap hidden"></div>
+        <div id="tr"></div>
       </div>
     </div>
 
     <div class="card chat">
       <h2>AI 課程問答</h2>
-      <p class="desc">只會根據這部影片的內容回答,並附上可跳轉的時間點。</p>
+      <p class="desc">只會根據這部影片的內容回答,並附上可跳轉的時間點與逐字稿。</p>
       <div id="msgs"></div>
-      <div class="chips" id="chips"></div>
+      <div id="chipsBox" class="hidden">
+        <div class="chips-title">建議提問(✨ 已預先產生答案,不扣次數)</div>
+        <div class="chips" id="chips"></div>
+      </div>
       <div class="ask">
         <input id="q" maxlength="100" placeholder="輸入你的問題(100 字內)" autocomplete="off">
         <button class="btn" id="send">送出</button>
@@ -116,38 +193,89 @@
   </main>
 </section>
 
+<dialog id="upDlg">
+  <h3>新增影片</h3>
+  <div class="tabs"><button type="button" class="tab on" id="dTabYt">YouTube 連結</button><button type="button" class="tab" id="dTabFile">上傳檔案</button></div>
+  <form id="ytForm">
+    <label for="ytUrl">YouTube 影片連結(需為公開影片)</label>
+    <input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+    <div class="limits" id="ytLimits"></div>
+    <div class="err" id="ytErr"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn ghost" id="ytCancel">取消</button>
+      <button type="submit" class="btn" id="ytGo">開始分析</button>
+    </div>
+  </form>
+  <form id="upForm" class="hidden">
+    <label for="upFile">影片或音訊檔</label>
+    <input id="upFile" type="file" accept="video/*,audio/*,.mkv,.m4a" required>
+    <label for="upTitle">標題(選填)</label>
+    <input id="upTitle" maxlength="60" placeholder="例如:第三週 資料庫正規化">
+    <div class="limits" id="upLimits"></div>
+    <div class="bar hidden" id="upBarWrap"><i id="upBar"></i></div>
+    <div class="err" id="upErr"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn ghost" id="upCancel">取消</button>
+      <button type="submit" class="btn" id="upGo">開始上傳</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 let token = sessionStorage.getItem('ff_token') || '';
 let user = JSON.parse(sessionStorage.getItem('ff_user') || 'null');
-let player = null, playerReady = false, videoId = '';
+let cur = null, me = null, pollTimer = null, syncTimer = null;
+let yt = null, ytReady = false, vidEl = null, selectToken = 0;
 const $ = (id) => document.getElementById(id);
+const fmt = (sec) => { sec = Math.floor(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function api(path, opts = {}) {
   const res = await fetch(path, {
     ...opts,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    headers: { ...(opts.body && !(opts.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) },
   });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && path !== '/api/login') { logout(); throw new Error('登入已過期,請重新登入'); }
+  if (res.status === 401 && path !== '/api/login' && path !== '/api/register') { logout(); throw new Error('登入已過期,請重新登入'); }
   if (!res.ok) throw new Error(data.error || '發生錯誤');
   return data;
 }
+
+/* ---------- 登入 ---------- */
+let authMode = 'login';
+function setMode(m) {
+  authMode = m;
+  $('tabLogin').classList.toggle('on', m === 'login');
+  $('tabReg').classList.toggle('on', m === 'register');
+  $('nameRow').classList.toggle('hidden', m === 'login');
+  $('pw2Row').classList.toggle('hidden', m === 'login');
+  $('demoBox').classList.toggle('hidden', m === 'register');
+  $('regname').required = $('pw2').required = m === 'register';
+  $('pw').autocomplete = m === 'register' ? 'new-password' : 'current-password';
+  $('authGo').textContent = m === 'register' ? '註冊並登入' : '登入';
+  $('loginErr').textContent = '';
+}
+$('tabLogin').onclick = () => setMode('login');
+$('tabReg').onclick = () => setMode('register');
 
 $('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('loginErr').textContent = '';
   try {
-    const r = await api('/api/login', { method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('pw').value }) });
+    let r;
+    if (authMode === 'register') {
+      if ($('pw').value !== $('pw2').value) throw new Error('兩次輸入的密碼不一致');
+      r = await api('/api/register', { method: 'POST', body: JSON.stringify({ name: $('regname').value, email: $('email').value, password: $('pw').value }) });
+    } else {
+      r = await api('/api/login', { method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('pw').value }) });
+    }
     token = r.token; user = r.user;
     sessionStorage.setItem('ff_token', token);
     sessionStorage.setItem('ff_user', JSON.stringify(user));
     start();
   } catch (err) { $('loginErr').textContent = err.message; }
 });
-
-function logout() {
-  sessionStorage.clear(); token = ''; user = null; location.reload();
-}
+function logout() { sessionStorage.clear(); token = ''; user = null; location.reload(); }
 $('logout').onclick = logout;
 
 async function start() {
@@ -155,79 +283,279 @@ async function start() {
   $('app').classList.remove('hidden');
   $('userName').textContent = user.name;
   $('userRole').textContent = user.role === 'teacher' ? '教師' : '學生';
-  const c = await api('/api/course');
-  $('courseTitle').textContent = c.title;
-  $('courseDesc').textContent = c.description;
-  updateQuota(c.quota);
-  videoId = c.videoId;
-  loadPlayer();
-  $('chips').innerHTML = '';
-  (c.sampleQuestions || []).forEach((t) => {
-    const b = document.createElement('button');
-    b.className = 'chip'; b.textContent = t; b.onclick = () => { $('q').value = t; ask(); };
-    $('chips').appendChild(b);
-  });
-  addBot(c.segmentCount ? '你好!對這部影片有任何問題都可以問我。' : '這門課還沒有匯入影片內容,暫時無法提問。');
-  if (user.role === 'teacher') {
-    $('teacherBox').classList.remove('hidden');
-    $('segCount').textContent = c.segmentCount;
-    const segs = await api('/api/segments');
-    $('segList').innerHTML = segs.map((s) => `<div class="seg"><b>${fmt(s.start)}–${fmt(s.end)}</b> ${esc(s.text)}</div>`).join('');
+  me = await api('/api/me');
+  updateQuota(me.quota);
+  await refreshList();
+}
+
+/* ---------- 影片清單 ---------- */
+async function refreshList(selectId) {
+  const list = await api('/api/videos');
+  const label = (v) => (v.id === 'default' ? '📚 ' : v.status === 'ready' ? '🎬 ' : v.status === 'error' ? '⚠️ ' : '⏳ ') + v.title;
+  if (!list.length) {
+    cur = null; selectToken++; clearInterval(pollTimer); clearInterval(syncTimer);
+    $('videoSel').innerHTML = '<option value="">(尚無影片)</option>';
+    return showEmpty();
   }
+  $('videoSel').innerHTML = list.map((v) => `<option value="${v.id}">${esc(label(v))}</option>`).join('');
+  const want = selectId || cur?.id;
+  $('videoSel').value = list.some((v) => v.id === want) ? want : list[0].id;
+  await selectVideo($('videoSel').value);
+}
+function setChatEnabled(on, hint) {
+  $('q').disabled = !on; $('send').disabled = !on;
+  $('q').placeholder = on ? '輸入你的問題(100 字內)' : (hint || '請先新增一支影片');
+}
+function showEmpty() {
+  resetMessages(); destroyPlayer();
+  $('videoCard').classList.add('hidden'); $('trCard').classList.add('hidden');
+  $('emptyCard').classList.remove('hidden'); $('delVideo').classList.add('hidden');
+  setChatEnabled(false);
+  addBot('還沒有影片。先在左邊貼上一支教學影片的 YouTube 連結,AI 會自動轉出逐字稿,之後就能對這支影片提問。');
+}
+$('videoSel').addEventListener('change', () => selectVideo($('videoSel').value));
+
+async function selectVideo(id) {
+  const my = ++selectToken;
+  clearInterval(pollTimer); clearInterval(syncTimer);
+  resetMessages();
+  $('emptyCard').classList.add('hidden'); $('videoCard').classList.remove('hidden');
+  const d = await api('/api/videos/' + id);
+  if (my !== selectToken) return;
+  cur = d;
+  $('delVideo').classList.toggle('hidden', id === 'default');
+  $('vTitle').textContent = d.title;
+  $('vDesc').textContent = d.description || (d.type === 'upload' ? '你上傳的影片' : '');
+  if (d.status === 'ready') showVideo(d); else showProcessing(d);
 }
 
-/* YouTube 播放器 */
-function loadPlayer() {
-  if (!videoId) { $('player').className = 'no-video'; $('player').textContent = '尚未設定課程影片'; return; }
-  if (window.YT && window.YT.Player) return makePlayer();
-  const s = document.createElement('script');
-  s.src = 'https://www.youtube.com/iframe_api';
-  document.head.appendChild(s);
+/* ---------- 處理進度 ---------- */
+const STEPS = [['extract', '確認影片、準備音訊'], ['transcribe', 'AI 聆聽並聽寫逐字稿'], ['index', '切段並建立語意索引'], ['suggest', '設計建議問題並預先產生答案']];
+function showProcessing(d) {
+  destroyPlayer();
+  $('playerBox').classList.add('hidden'); $('vhint').classList.add('hidden');
+  $('trCard').classList.add('hidden'); $('chipsBox').classList.add('hidden');
+  $('procBox').classList.remove('hidden');
+  renderProc(d);
+  setChatEnabled(false, d.status === 'error' ? '這支影片處理失敗' : '影片處理完成後才能提問');
+  addBot(d.status === 'error' ? '這支影片處理失敗了:' + d.message : (d.type === 'youtube' ? '影片正在處理中:AI 會直接聆聽這支 YouTube 影片並聽寫逐字稿,通常需要 1 到 3 分鐘,完成後就能提問。' : '影片正在處理中,完成後就能提問。處理時間大約是影片長度的一半到一倍。'));
+  if (d.status === 'error') return;
+  const my = selectToken;
+  pollTimer = setInterval(async () => {
+    try {
+      const n = await api('/api/videos/' + d.id);
+      if (my !== selectToken) return clearInterval(pollTimer);
+      if (n.status === 'ready' || n.status === 'error') { clearInterval(pollTimer); await refreshList(d.id); return; }
+      renderProc(n);
+    } catch { /* 暫時失敗,下次再試 */ }
+  }, 2500);
 }
-window.onYouTubeIframeAPIReady = makePlayer;
-function makePlayer() {
-  if (!videoId || player) return;
-  player = new YT.Player('player', { videoId, playerVars: { rel: 0, playsinline: 1 }, events: { onReady: () => { playerReady = true; } } });
+function renderProc(d) {
+  const idx = STEPS.findIndex((s) => s[0] === d.stage);
+  const err = d.status === 'error';
+  $('procBox').innerHTML = err
+    ? `<div style="font-size:40px">⚠️</div><div class="err" style="font-size:15px">${esc(d.message)}</div>`
+    : `<div style="font-size:15px">${esc(d.message || '處理中…')}</div>
+       <div class="bar"><i style="width:${d.pct || 3}%"></i></div>
+       <div class="steps">${STEPS.map((s, i) => `<div class="${i < idx ? 'done' : i === idx ? 'on' : ''}">${i < idx ? '✔' : i === idx ? '▶' : '○'} ${s[1]}</div>`).join('')}</div>`;
 }
+
+/* ---------- 播放器 ---------- */
+function destroyPlayer() {
+  if (yt) { try { yt.destroy(); } catch {} yt = null; ytReady = false; }
+  vidEl = null; $('playerBox').innerHTML = '';
+}
+function showVideo(d) {
+  $('procBox').classList.add('hidden'); $('playerBox').classList.remove('hidden');
+  destroyPlayer();
+  $('vhint').classList.add('hidden');
+  setChatEnabled(true);
+  if (d.type === 'youtube') {
+    if (!d.videoId) { $('playerBox').innerHTML = '<div class="no-video">尚未設定課程影片</div>'; }
+    else { $('playerBox').innerHTML = '<div id="ytp"></div>'; loadYT(d.videoId); }
+  } else {
+    $('playerBox').innerHTML = `<video controls playsinline preload="metadata" src="/api/videos/${d.id}/file?t=${encodeURIComponent(token)}"></video>`;
+    vidEl = $('playerBox').querySelector('video');
+    vidEl.addEventListener('error', () => { $('vhint').textContent = '你的瀏覽器無法播放這個檔案格式(逐字稿與問答仍可使用)。建議上傳 MP4(H.264)格式。'; $('vhint').classList.remove('hidden'); });
+  }
+  renderTranscript(d.segments || [], d.gaps || []);
+  renderChips(d.suggested || []);
+  addBot(d.segmentCount ? '你好!對這部影片有任何問題都可以問我。' + ((d.suggested || []).length ? '也可以直接點下面的建議問題。' : '') : '這支影片還沒有逐字稿內容,暫時無法提問。');
+  syncTimer = setInterval(syncTranscript, 500);
+}
+function loadYT(videoId) {
+  const make = () => { yt = new YT.Player('ytp', { videoId, playerVars: { rel: 0, playsinline: 1 }, events: { onReady: () => { ytReady = true; }, onError: () => { $('vhint').innerHTML = '這支影片無法在這裡播放(可能被擁有者禁止嵌入)。逐字稿與問答仍可使用,也可以<a href="https://www.youtube.com/watch?v=' + videoId + '" target="_blank" rel="noopener">到 YouTube 觀看</a>。'; $('vhint').classList.remove('hidden'); } } }); };
+  if (window.YT && window.YT.Player) return make();
+  window.onYouTubeIframeAPIReady = make;
+  if (!document.getElementById('ytapi')) { const s = document.createElement('script'); s.id = 'ytapi'; s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
+}
+const nowTime = () => vidEl ? vidEl.currentTime : (yt && ytReady ? yt.getCurrentTime() : 0);
 function seek(sec) {
-  if (!player || !playerReady) return;
-  player.seekTo(sec, true); player.playVideo();
-  document.querySelector('.player-wrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (vidEl) { vidEl.currentTime = sec; vidEl.play().catch(() => {}); }
+  else if (yt && ytReady) { yt.seekTo(sec, true); yt.playVideo(); }
+  $('playerBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-/* 問答 */
-const fmt = (sec) => { sec = Math.floor(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
-const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function addUser(t) { const d = document.createElement('div'); d.className = 'msg user'; d.textContent = t; $('msgs').appendChild(d); scroll(); }
-function addBot(t, cls = '') { const d = document.createElement('div'); d.className = 'msg bot ' + cls; d.textContent = t; $('msgs').appendChild(d); scroll(); return d; }
-function scroll() { $('msgs').scrollTop = $('msgs').scrollHeight; }
+/* ---------- 逐字稿 ---------- */
+let segs = [], activeIdx = -1;
+function renderTranscript(list, gaps = []) {
+  segs = list; activeIdx = -1;
+  const note = $('gapNote');
+  if (gaps.length) {
+    note.innerHTML = '⚠ 這些時段沒有逐字稿(可能是沒人說話,也可能是聲音太小沒聽清楚):' + gaps.map((g) => `<button data-s="${g.from}">${fmt(g.from)}–${fmt(g.to)}</button>`).join('、') + '。可點選跳過去確認。';
+    note.classList.remove('hidden');
+    note.querySelectorAll('button').forEach((b) => (b.onclick = () => seek(Number(b.dataset.s))));
+  } else note.classList.add('hidden');
+  $('trCard').classList.toggle('hidden', !list.length);
+  $('tr').innerHTML = list.length ? '' : '<div class="empty">沒有逐字稿</div>';
+  list.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'tline'; row.dataset.id = s.id;
+    row.innerHTML = `<button class="ts">${fmt(s.start)}</button><span>${esc(s.text)}</span>`;
+    row.onclick = () => seek(s.start);
+    $('tr').appendChild(row);
+  });
+}
+function syncTranscript() {
+  if (!segs.length) return;
+  const t = nowTime();
+  let idx = -1;
+  for (let i = 0; i < segs.length; i++) if (segs[i].start <= t + 0.3) idx = i; else break;
+  if (idx === activeIdx) return;
+  activeIdx = idx;
+  const rows = $('tr').children;
+  for (const r of rows) r.classList.remove('active');
+  if (idx >= 0 && rows[idx]) { rows[idx].classList.add('active'); keepVisible(rows[idx]); }
+}
+function keepVisible(row) {
+  const c = $('tr');
+  if (row.offsetTop < c.scrollTop || row.offsetTop + row.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = row.offsetTop - c.clientHeight / 3;
+}
+function flashSeg(id) {
+  const row = $('tr').querySelector(`[data-id="${id}"]`);
+  if (!row) return;
+  keepVisible(row);
+  row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+}
+$('dlTr').onclick = () => {
+  const text = segs.map((s) => `[${fmt(s.start)}] ${s.text}`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  a.download = (cur?.title || 'transcript') + '.txt'; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ---------- 問答 ---------- */
+function resetMessages() { $('msgs').innerHTML = ''; $('chips').innerHTML = ''; $('chipsBox').classList.add('hidden'); }
+function addUser(t) { const d = document.createElement('div'); d.className = 'msg user'; d.textContent = t; $('msgs').appendChild(d); scrollMsgs(); }
+function addBot(t, cls = '') { const d = document.createElement('div'); d.className = 'msg bot ' + cls; d.textContent = t; $('msgs').appendChild(d); scrollMsgs(); return d; }
+function scrollMsgs() { $('msgs').scrollTop = $('msgs').scrollHeight; }
 function updateQuota(q) { if (q) $('quota').textContent = `今日提問額度:${q.used} / ${q.limit}`; }
 
-async function ask() {
-  const q = $('q').value.trim();
+function renderChips(list) {
+  $('chips').innerHTML = '';
+  $('chipsBox').classList.toggle('hidden', !list.length);
+  list.forEach((s) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (s.answer ? ' pre' : ''); b.textContent = s.q;
+    b.onclick = () => s.answer ? showPre(s) : ask(s.q);
+    $('chips').appendChild(b);
+  });
+}
+function renderAnswer(el, r) {
+  el.textContent = r.answer;
+  if (r.status !== 'answered') el.classList.add('warn');
+  if (r.sources && r.sources.length) {
+    const t = document.createElement('div'); t.className = 'src-title'; t.textContent = '參考片段(點擊跳到影片時間點,並標出逐字稿)'; el.appendChild(t);
+    r.sources.forEach((s) => {
+      const b = document.createElement('button'); b.className = 'src';
+      b.innerHTML = `<span class="score">相似度 ${(s.score * 100).toFixed(0)}%</span><span class="t">▶ [${s.n}] ${fmt(s.start)}–${fmt(s.end)}</span><br>${esc(s.text)}`;
+      b.onclick = () => { seek(s.start); setTimeout(() => flashSeg(s.id), 300); };
+      el.appendChild(b);
+    });
+  }
+}
+function showPre(s) {
+  addUser(s.q);
+  const el = addBot('');
+  renderAnswer(el, s);
+  const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = '✨ 此答案為上傳時預先產生,不扣提問次數'; el.appendChild(tag);
+  scrollMsgs();
+}
+async function ask(text) {
+  const q = (text ?? $('q').value).trim();
   if (!q) return;
   $('q').value = ''; $('send').disabled = true;
   addUser(q);
   const wait = addBot('思考中⋯');
   try {
-    const r = await api('/api/ask', { method: 'POST', body: JSON.stringify({ question: q }) });
-    wait.textContent = r.answer;
-    if (r.status !== 'answered') wait.classList.add('warn');
-    if (r.sources && r.sources.length) {
-      const t = document.createElement('div'); t.className = 'src-title'; t.textContent = '參考片段(點擊跳到影片時間點)'; wait.appendChild(t);
-      r.sources.forEach((s) => {
-        const b = document.createElement('button'); b.className = 'src';
-        b.innerHTML = `<span class="score">相似度 ${(s.score * 100).toFixed(0)}%</span><span class="t">▶ [${s.n}] ${fmt(s.start)}–${fmt(s.end)}</span><br>${esc(s.text)}`;
-        b.onclick = () => seek(s.start);
-        wait.appendChild(b);
-      });
-    }
+    const r = await api('/api/ask', { method: 'POST', body: JSON.stringify({ question: q, videoId: cur.id }) });
+    renderAnswer(wait, r);
     updateQuota(r.quota);
   } catch (e) { wait.textContent = e.message; wait.classList.add('warn'); }
-  $('send').disabled = false; scroll(); $('q').focus();
+  $('send').disabled = false; scrollMsgs(); $('q').focus();
 }
-$('send').onclick = ask;
+$('send').onclick = () => ask();
 $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) ask(); });
+
+/* ---------- 上傳 / 刪除 ---------- */
+function setDlgTab(t) {
+  $('dTabYt').classList.toggle('on', t === 'yt'); $('dTabFile').classList.toggle('on', t === 'file');
+  $('ytForm').classList.toggle('hidden', t !== 'yt'); $('upForm').classList.toggle('hidden', t !== 'file');
+}
+$('dTabYt').onclick = () => setDlgTab('yt');
+$('dTabFile').onclick = () => setDlgTab('file');
+async function openAdd(tab) {
+  me = await api('/api/me');
+  $('ytLimits').innerHTML = `私人、未公開或有年齡限制的影片無法處理;單支上限 ${me.uploads.maxMin} 分鐘。今日已新增 ${me.uploads.used} / ${me.uploads.limit} 支,最多保留 ${me.uploads.maxVideos} 支。`;
+  $('upLimits').innerHTML = `上限:每支 ${me.uploads.maxMB} MB、${me.uploads.maxMin} 分鐘;今日已新增 ${me.uploads.used} / ${me.uploads.limit};最多保留 ${me.uploads.maxVideos} 支。<br>建議使用 MP4。請勿上傳含個資或機密的內容。`;
+  $('ytErr').textContent = ''; $('upErr').textContent = ''; $('upBarWrap').classList.add('hidden'); $('upGo').disabled = false; $('ytGo').disabled = false;
+  setDlgTab(tab);
+  $('upDlg').showModal();
+}
+$('openUpload').onclick = () => openAdd('yt');
+$('toUpload').onclick = (e) => { e.preventDefault(); openAdd('file'); };
+
+async function submitYoutube(url, errEl, btn) {
+  errEl.textContent = ''; btn.disabled = true;
+  try {
+    const r = await api('/api/videos/youtube', { method: 'POST', body: JSON.stringify({ url }) });
+    if ($('upDlg').open) $('upDlg').close();
+    $('ytUrl').value = ''; $('ytUrlMain').value = '';
+    await refreshList(r.id);
+  } catch (e) { errEl.textContent = e.message; }
+  btn.disabled = false;
+}
+$('ytForm').addEventListener('submit', (e) => { e.preventDefault(); submitYoutube($('ytUrl').value, $('ytErr'), $('ytGo')); });
+$('ytFormMain').addEventListener('submit', (e) => { e.preventDefault(); submitYoutube($('ytUrlMain').value, $('ytErrMain'), $('ytGoMain')); });
+$('ytCancel').onclick = () => $('upDlg').close();
+$('upCancel').onclick = () => { if (xhr) xhr.abort(); $('upDlg').close(); };
+let xhr = null;
+$('upForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = $('upFile').files[0];
+  if (!f) return;
+  if (f.size > me.uploads.maxMB * 1024 * 1024) { $('upErr').textContent = `檔案太大(${(f.size / 1048576).toFixed(0)} MB),上限 ${me.uploads.maxMB} MB`; return; }
+  const fd = new FormData();
+  fd.append('title', $('upTitle').value);
+  fd.append('file', f);
+  $('upErr').textContent = ''; $('upGo').disabled = true; $('upBarWrap').classList.remove('hidden'); $('upBar').style.width = '0';
+  xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/videos');
+  xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+  xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) $('upBar').style.width = (ev.loaded / ev.total * 100) + '%'; };
+  xhr.onload = async () => {
+    let data = {}; try { data = JSON.parse(xhr.responseText); } catch {}
+    if (xhr.status === 200) { $('upDlg').close(); $('upFile').value = ''; $('upTitle').value = ''; await refreshList(data.id); }
+    else { $('upErr').textContent = data.error || '上傳失敗'; $('upGo').disabled = false; }
+  };
+  xhr.onerror = () => { $('upErr').textContent = '網路錯誤,上傳失敗'; $('upGo').disabled = false; };
+  xhr.send(fd);
+});
+$('delVideo').onclick = async () => {
+  if (!cur || cur.id === 'default' || !confirm(`確定要刪除「${cur.title}」嗎?`)) return;
+  await api('/api/videos/' + cur.id, { method: 'DELETE' });
+  cur = null; await refreshList();
+};
 
 if (token && user) start().catch(() => logout());
 </script>
